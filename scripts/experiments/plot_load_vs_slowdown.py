@@ -3,10 +3,10 @@
 Plot load vs. slowdown from scripts/experiments/run_load_vs_slowdown.py's output.
 
 Reads the per-job CSV (system,load,rep,job_id,...,slowdown), pools per-job
-slowdowns across reps for each (system, load) pair, and plots mean and P99
-slowdown vs. offered load -- one line per system. Styling (colors, markers,
-the y=1.0 "ideal" reference line) matches the load-vs-slowdown figures in the
-research repo (plot/rail.ipynb, plot/push_plot.py).
+slowdowns across reps for each (system, load) pair (as paper Figure 6 does),
+and plots mean, P90 and P99 slowdown vs. offered load -- one line per system.
+System names and colors match paper Figure 6 (plots/fig06_main_slowdown.py);
+the dashed y=1.0 line stands in for full-bisection packet spraying.
 
 Usage:
     python3 scripts/experiments/plot_load_vs_slowdown.py
@@ -23,26 +23,32 @@ import matplotlib.pyplot as plt
 EXPERIMENTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = EXPERIMENTS_DIR.parent.parent
 
-# Plot order, colors, markers, and display names -- matching the research
-# repo's load-vs-slowdown plots (plot/rail.ipynb / plot/push_plot.py).
-SYSTEMS = ["ecmp", "crux", "sglb", "monkeytree_perfect"]
+# Plot order, colors and display names match paper Figure 6
+# (plots/fig06_main_slowdown.py). Full-bisection packet spraying is not
+# simulated -- it is congestion-free by construction -- and is drawn as the
+# y=1.0 reference line.
+SYSTEMS = ["ecmp", "crux", "perfect", "sglb",
+           "monkeytree_perfect", "monkeytree_ecmp", "monkeytree_crux", "monkeytree_sglb"]
 COLORS = {
-    "ecmp": "#e74c3c",
-    "crux": "#3498db",
-    "sglb": "#f39c12",
-    "monkeytree_perfect": "#2ecc71",
+    "ecmp": "#1f77b4",
+    "crux": "#ff7f0e",
+    "perfect": "#2ca02c",
+    "sglb": "#bcbd22",
+    "monkeytree_perfect": "#d62728",
+    "monkeytree_ecmp": "#8c564b",
+    "monkeytree_crux": "#7f7f7f",
+    "monkeytree_sglb": "#e377c2",
 }
-MARKERS = {
-    "ecmp": "o",
-    "crux": "s",
-    "sglb": "v",
-    "monkeytree_perfect": "^",
-}
+MARKERS = {s: "o" for s in SYSTEMS}
 LABELS = {
     "ecmp": "ECMP",
     "crux": "Crux",
+    "perfect": "Perfect-routing",
     "sglb": "SGLB",
     "monkeytree_perfect": "MonkeyTree",
+    "monkeytree_ecmp": "MonkeyTree-ECMP",
+    "monkeytree_crux": "MonkeyTree-Crux",
+    "monkeytree_sglb": "MonkeyTree-SGLB",
 }
 
 
@@ -77,7 +83,8 @@ def plot_metric(data, loads, systems, metric_fn, ylabel, title, output_path):
             label=LABELS.get(system, system),
         )
 
-    ax.axhline(y=1.0, linestyle="--", color="gray", alpha=0.5, label="Ideal")
+    ax.axhline(y=1.0, linestyle="--", color="black", alpha=0.6,
+               label="Full-bisection packet spraying (ideal)")
     ax.set_xlabel("Cluster Load", fontsize=12)
     ax.set_ylabel(ylabel, fontsize=12)
     ax.set_title(title, fontsize=13)
@@ -119,6 +126,13 @@ def main():
         ylabel="Mean Slowdown",
         title="Load vs. Mean Slowdown (1024 GPUs, 16 spines)",
         output_path=output_dir / "avg_slowdown.png",
+    )
+    plot_metric(
+        data, loads, systems,
+        metric_fn=lambda v: percentile(v, 90),
+        ylabel="P90 Slowdown",
+        title="Load vs. P90 Slowdown (1024 GPUs, 16 spines)",
+        output_path=output_dir / "p90_slowdown.png",
     )
     plot_metric(
         data, loads, systems,

@@ -47,10 +47,8 @@ python3 plots/fig10_ilp_solve_time_boxplot.py --from-logs results/load_vs_slowdo
 ```
 
 This writes `fig10_ilp_solve_time_boxplot_regenerated.pdf` and the parsed
-samples to `fig10_ilp_solve_times_regenerated.json`. The paper runs used
-longer traces (~2,400 jobs vs. the default 1,000), so expect fewer solves
-(one 1,000-job rep gives ~170). Absolute solve times depend on CPU and CBC
-version; compare how solve time grows with the number of migrations.
+samples to `fig10_ilp_solve_times_regenerated.json`. Absolute solve times
+depend on CPU and CBC version; compare how solve time grows with the number of migrations.
 
 ## Provenance
 

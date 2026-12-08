@@ -2,10 +2,14 @@
 """
 Experiment 1: load vs. slowdown on a fixed topology.
 
-Sweeps offered load (0.1 - 1.0) on a fixed 1024-GPU cluster (16 spines,
-64 GPUs/ToR, 8-GPU blocks), replays the resulting job-arrival trace through
-four systems (ecmp, crux, sglb, monkeytree_perfect), and records each job's
-slowdown (actual duration / congestion-free ideal duration).
+Sweeps offered load on a fixed 1024-GPU cluster (16 spines, 64 GPUs/ToR,
+8-GPU blocks), replays the resulting job-arrival trace through the eight
+simulated systems of paper Figure 6 (ecmp, crux, perfect, sglb,
+monkeytree_perfect, monkeytree_ecmp, monkeytree_crux, monkeytree_sglb), and
+records each job's slowdown (actual duration / congestion-free ideal
+duration). Figure 6's ninth line, full-bisection packet spraying, is
+congestion-free by construction (slowdown == 1.0), so it is not simulated; the
+plot script draws it as a reference line.
 
 This is pure orchestration of pieces that already exist in the repo -- it
 does not modify any core simulator or scheduler code:
@@ -26,7 +30,14 @@ Run scripts/experiments/plot_load_vs_slowdown.py afterwards to chart it.
 Usage:
     python3 scripts/experiments/run_load_vs_slowdown.py
     python3 scripts/experiments/run_load_vs_slowdown.py --num-jobs 10   # quick smoke test
-    python3 scripts/experiments/run_load_vs_slowdown.py --num-jobs 1000 --reps 3 --workers 4
+    python3 scripts/experiments/run_load_vs_slowdown.py --reps 3 --workers 4
+    python3 scripts/experiments/run_load_vs_slowdown.py --systems ecmp monkeytree_perfect
+    python3 scripts/experiments/run_load_vs_slowdown.py --paper   # Figure 6 settings (slow!)
+
+Traces have 2,400 jobs, as in the paper. Defaults (1 rep, loads 0.5-1.0) keep
+the run short; --paper switches to the rest of the settings behind the paper's
+Figure 6: 5 reps, loads 0.1-1.0. Any explicit --reps / --loads still overrides
+the preset.
 """
 
 import argparse
@@ -54,11 +65,23 @@ NUM_SPINES = 16
 BLOCK_SIZE = 8
 BANDWIDTH_BPS = 400e9  # 400 Gbps; hard-coded inside golden_spine too
 
-SYSTEMS = ["ecmp", "crux", "sglb", "monkeytree_perfect"]
+# The eight simulated systems of paper Figure 6 (golden_spine system names).
+# "monkeytree_ecmp" is plotted as "MonkeyTree-ECMP"; golden_spine also accepts
+# the alias "monkeytree" for it.
+SYSTEMS = [
+    "ecmp", "crux", "perfect", "sglb",
+    "monkeytree_perfect", "monkeytree_ecmp", "monkeytree_crux", "monkeytree_sglb",
+]
 # Systems only start to diverge once the cluster is fairly loaded; below
 # ~50% there's rarely enough contention to distinguish routing/placement
-# strategies, so we skip the low-load range to save simulation time.
+# strategies (every system's slowdown is 1.000 at loads 0.1-0.5 in Figure 6),
+# so by default we skip the low-load range to save simulation time.
 LOADS = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+# Settings that produced paper Figure 6 (selected with --paper).
+PAPER_LOADS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+PAPER_REPS = 5
+NUM_JOBS = 2400  # jobs per trace, as in the paper
 
 # Realistic 10-job-type mix + per-type GPU counts, matching
 # scripts/generate_worker_traces.sh in the research repo.
@@ -169,12 +192,24 @@ def parse_completions(out_path: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--num-jobs", type=int, default=1000, help="Jobs per trace (default: 1000)")
-    parser.add_argument("--reps", type=int, default=1, help="Repetitions per load level (default: 1)")
+    parser.add_argument("--paper", action="store_true",
+                        help=f"Use the paper's Figure 6 settings: "
+                             f"{PAPER_REPS} reps, loads 0.1-1.0")
+    parser.add_argument("--num-jobs", type=int, default=NUM_JOBS, help=f"Jobs per trace (default: {NUM_JOBS})")
+    parser.add_argument("--reps", type=int, default=None, help="Repetitions per load level (default: 1)")
+    parser.add_argument("--loads", type=float, nargs="+", default=None,
+                        help="Load levels to sweep (default: 0.5 0.6 ... 1.0)")
+    parser.add_argument("--systems", nargs="+", default=SYSTEMS, choices=SYSTEMS,
+                        help="Subset of systems to run (default: all eight)")
     parser.add_argument("--workers", type=int, default=4, help="Parallel simulation runs (default: 4)")
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results" / "load_vs_slowdown")
     parser.add_argument("--skip-build", action="store_true", help="Reuse the existing target/release binary")
     args = parser.parse_args()
+    if args.reps is None:
+        args.reps = PAPER_REPS if args.paper else 1
+    if args.loads is None:
+        args.loads = PAPER_LOADS if args.paper else LOADS
+    systems = args.systems
 
     trace_dir = args.output_dir / "traces"
     raw_dir = args.output_dir / "raw"
@@ -184,9 +219,12 @@ def main():
     binary = str(REPO_ROOT / "target" / "release" / "golden_spine") if args.skip_build else str(build_binary())
 
     # ---- 1. Generate traces -----------------------------------------------
-    print(f"\nGenerating traces: {len(LOADS)} loads x {args.reps} rep(s), {args.num_jobs} jobs each...")
+    print(f"\nGenerating traces: {len(args.loads)} loads x {args.reps} rep(s), {args.num_jobs} jobs each...")
     trace_paths = {}  # (load, rep) -> Path
-    for load_idx, load in enumerate(LOADS):
+    for load in args.loads:
+        # Seed depends only on (load, rep), so a given trace is identical
+        # whichever subset of loads is swept: load 0.1 -> seeds 1001.., load 0.5 -> 5001.., etc.
+        load_idx = int(round(load * 10)) - 1
         for rep in range(1, args.reps + 1):
             seed = (load_idx + 1) * 1000 + rep
             trace_path = trace_dir / f"load{load_label(load)}_rep{rep}.trace"
@@ -197,11 +235,11 @@ def main():
     # ---- 2. Run all (trace, system) combinations ---------------------------
     jobs = []
     for (load, rep), trace_path in trace_paths.items():
-        for system in SYSTEMS:
+        for system in systems:
             out_path = raw_dir / f"load{load_label(load)}_rep{rep}_{system}.out"
             jobs.append((trace_path, system, out_path))
 
-    print(f"\nRunning {len(jobs)} simulations ({len(SYSTEMS)} systems x {len(trace_paths)} traces) "
+    print(f"\nRunning {len(jobs)} simulations ({len(systems)} systems x {len(trace_paths)} traces) "
           f"with {args.workers} worker(s)...")
     completed, failed = 0, 0
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
@@ -235,7 +273,7 @@ def main():
         ])
         for (load, rep), trace_path in trace_paths.items():
             trace_jobs = parse_trace_jobs(trace_path)
-            for system in SYSTEMS:
+            for system in systems:
                 out_path = raw_dir / f"load{load_label(load)}_rep{rep}_{system}.out"
                 if not out_path.exists():
                     continue
