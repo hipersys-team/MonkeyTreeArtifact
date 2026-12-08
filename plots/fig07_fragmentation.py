@@ -9,6 +9,7 @@ Source: MTree-sigcomm26/figures/fragmentation_plot.py (paper repo), reading
 fragmentation_data.json produced by extract_fragmentation_data.py there.
 """
 
+import argparse
 import json
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -28,11 +29,11 @@ plt.rcParams.update({
 })
 
 
-def load_data():
+def load_data(path=DATA_FILE):
     """Load time-series data from JSON."""
-    if not DATA_FILE.exists():
-        raise FileNotFoundError(f"Data file not found: {DATA_FILE}")
-    with open(DATA_FILE, 'r') as f:
+    if not path.exists():
+        raise FileNotFoundError(f"Data file not found: {path}")
+    with open(path, 'r') as f:
         return json.load(f)
 
 
@@ -98,13 +99,17 @@ def plot_traffic_combined_grid(data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_fragmentation.py")
+    args = parser.parse_args()
     print("Generating Figure 7 (fragmentation over time)...")
-    data = load_data()
+    data = load_data(args.data or DATA_FILE)
     print(f"  Loaded data for loads: {data['loads']}")
     print(f"  Systems: {data['systems']}")
 
     fig = plot_traffic_combined_grid(data)
-    output_path = OUTPUT_DIR / "fig07_fragmentation.pdf"
+    output_path = OUTPUT_DIR / ("fig07_fragmentation_regenerated.pdf" if args.data else "fig07_fragmentation.pdf")
     fig.savefig(output_path, bbox_inches='tight')
     print(f"Saved {output_path}")
     plt.close(fig)

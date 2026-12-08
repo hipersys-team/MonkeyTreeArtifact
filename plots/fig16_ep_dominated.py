@@ -13,6 +13,8 @@ Values are embedded below so this script is self-contained.
 Source: MonkeyTree-Final/scripts/indist_push_plot.py (paper repo).
 """
 
+import argparse
+import json
 import os
 import matplotlib.pyplot as plt
 
@@ -77,8 +79,9 @@ SYSTEM_MARKERS = {
 
 
 def _draw(ax, data, ylabel):
-    x = list(range(len(PLOT_SPINES)))
-    idx = [SPINES.index(s) for s in PLOT_SPINES]
+    shown = [(s, label) for s, label in zip(PLOT_SPINES, OVERSUB_LABELS) if s in SPINES]
+    x = list(range(len(shown)))
+    idx = [SPINES.index(s) for s, _ in shown]
     for system in SYSTEMS:
         y = [data[system][i] for i in idx]
         ax.plot(
@@ -93,12 +96,32 @@ def _draw(ax, data, ylabel):
     ax.set_xlabel("Oversubscription Ratio", fontsize=20)
     ax.set_ylabel(ylabel, fontsize=20)
     ax.set_xticks(x)
-    ax.set_xticklabels(OVERSUB_LABELS)
+    ax.set_xticklabels([label for _, label in shown])
     ax.tick_params(axis="both", labelsize=16)
     ax.grid(True, alpha=0.3)
 
 
+def load_data(path):
+    """Replace the embedded paper numbers with a run_ep_dominated.py JSON (null = missing point)."""
+    global SPINES, MEAN, P99, SYSTEMS
+    with open(path) as f:
+        d = json.load(f)
+    SPINES = d["spines"]
+    nan = float("nan")
+    MEAN = {s: [nan if v is None else v for v in vals] for s, vals in d["mean"].items()}
+    P99 = {s: [nan if v is None else v for v in vals] for s, vals in d["p99"].items()}
+    SYSTEMS = [s for s in SYSTEMS if s in MEAN]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_ep_dominated.py")
+    args = parser.parse_args()
+    output_path = OUTPUT_PATH
+    if args.data:
+        load_data(args.data)
+        output_path = os.path.join(SCRIPT_DIR, "fig16_ep_dominated_regenerated.pdf")
     print("Generating Figure 16 (EP-dominated workloads)...")
     fig, (ax_mean, ax_p99) = plt.subplots(1, 2, figsize=(15, 3.8))
 
@@ -108,8 +131,8 @@ def main():
     ax_mean.legend(loc="upper right", fontsize=14)
 
     fig.tight_layout()
-    fig.savefig(OUTPUT_PATH, bbox_inches="tight")
-    print(f"Saved {OUTPUT_PATH}")
+    fig.savefig(output_path, bbox_inches="tight")
+    print(f"Saved {output_path}")
 
 
 if __name__ == "__main__":

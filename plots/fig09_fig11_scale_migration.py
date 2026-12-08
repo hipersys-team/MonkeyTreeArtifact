@@ -10,6 +10,8 @@ Source: MTree-sigcomm26/figures/scale_migration_plot.py (paper repo),
 using results/scale_migrations_5rep.
 """
 
+import argparse
+import json
 import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
@@ -108,7 +110,8 @@ def plot_moves_distribution():
         all_moves.update(moves)
     max_moves = max(all_moves)
 
-    fig, axes = plt.subplots(1, len(CLUSTER_SIZES), figsize=(16, 2.5), sharey=True)
+    fig, axes = plt.subplots(1, len(CLUSTER_SIZES), figsize=(16, 2.5), sharey=True, squeeze=False)
+    axes = axes[0]
     colors = plt.cm.viridis(np.linspace(0.2, 0.8, len(CLUSTER_SIZES)))
 
     for idx, size in enumerate(CLUSTER_SIZES):
@@ -156,17 +159,38 @@ def plot_moves_distribution():
     return fig
 
 
+def load_data(path):
+    """Replace the embedded paper numbers with a run_scale_migration.py JSON."""
+    global CLUSTER_SIZES, AVG_SOLVE_TIME_MS, P90_SOLVE_TIME_MS, MOVES_BY_SIZE
+    d = json.loads(Path(path).read_text())
+    if not d["cluster_sizes"]:
+        raise SystemExit(f"{path} has no ILP solves to plot (runs too small to trigger any migration?)")
+    CLUSTER_SIZES = d["cluster_sizes"]
+    AVG_SOLVE_TIME_MS = d["avg_solve_time_ms"]
+    P90_SOLVE_TIME_MS = d["p90_solve_time_ms"]
+    MOVES_BY_SIZE = {int(k): (v["moves"], v["pcts"]) for k, v in d["moves_by_size"].items()}
+    for size in CLUSTER_SIZES:  # a size whose solves produced no moves
+        MOVES_BY_SIZE.setdefault(size, ([1], [0.0]))
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_scale_migration.py")
+    args = parser.parse_args()
+    suffix = "_regenerated" if args.data else ""
+    if args.data:
+        load_data(args.data)
     print("Generating Figure 9 (moves distribution) and Figure 11 (ILP solve time vs cluster size)...")
 
     fig = plot_solve_time_vs_cluster_size()
-    output_path = OUTPUT_DIR / "fig11_ilp_solve_time_vs_cluster_size.pdf"
+    output_path = OUTPUT_DIR / f"fig11_ilp_solve_time_vs_cluster_size{suffix}.pdf"
     fig.savefig(output_path, bbox_inches='tight')
     print(f"Saved {output_path}")
     plt.close(fig)
 
     fig = plot_moves_distribution()
-    output_path = OUTPUT_DIR / "fig09_moves_distribution.pdf"
+    output_path = OUTPUT_DIR / f"fig09_moves_distribution{suffix}.pdf"
     fig.savefig(output_path, bbox_inches='tight')
     print(f"Saved {output_path}")
     plt.close(fig)

@@ -19,6 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 EXPERIMENTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = EXPERIMENTS_DIR.parent.parent
@@ -53,10 +54,8 @@ LABELS = {
 
 
 def percentile(values, p):
-    """Nearest-rank percentile, no numpy dependency."""
-    s = sorted(values)
-    idx = min(len(s) - 1, max(0, int(round(p / 100.0 * (len(s) - 1)))))
-    return s[idx]
+    """Percentile with linear interpolation (numpy's default), as the paper's analysis computed it."""
+    return float(np.percentile(values, p))
 
 
 def load_per_job(csv_path: Path):

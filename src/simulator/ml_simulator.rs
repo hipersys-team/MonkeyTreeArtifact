@@ -80,7 +80,18 @@ struct MLEvent {
 }
 
 impl MLEvent {
-    fn key(&self) -> (u64, u8) { 
+    /// Ordering key: time, then event kind, then -- for job arrivals only --
+    /// job id. The job-id tie-break makes simultaneous arrivals deterministic
+    /// and lowest-id first. That matters for runs started from an initial
+    /// snapshot: preloaded jobs and the trace's first job all arrive at t=0,
+    /// and golden_spine gives trace jobs ids above every preloaded id, so the
+    /// preloaded jobs claim their fixed hosts before a trace job can be
+    /// placed on top of them. Other event kinds keep their previous ordering.
+    fn key(&self) -> (u64, u8, usize) {
+        let tie = match self.kind {
+            MLEventKind::JobArrival => self.job_id.unwrap_or(0),
+            _ => 0,
+        };
         (self.time_us, match self.kind {
             MLEventKind::JobArrival => 0,
             MLEventKind::ComputeCompletion => 1,
@@ -95,7 +106,7 @@ impl MLEvent {
             MLEventKind::FlowSchedulerPoll => 10,
             MLEventKind::PostMigrationRestart => 11,
             MLEventKind::SystemTimer => 12,
-        })
+        }, tie)
     }
 }
 

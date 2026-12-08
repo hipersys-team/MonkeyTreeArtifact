@@ -13,6 +13,8 @@ each hit a pre-existing migration-planner panic and was excluded).
 Source: MonkeyTree-Final/scripts/scheduler_migrations_push_plot.py (paper repo).
 """
 
+import argparse
+import json
 import os
 import matplotlib.pyplot as plt
 
@@ -42,7 +44,25 @@ SCHEDULER_NAMES = {
 }
 
 
+def load_data(path):
+    """Replace the embedded paper numbers with a run_scheduler_ablation.py JSON (null = missing point)."""
+    global LOADS, MIGRATIONS, SCHEDULERS
+    with open(path) as f:
+        d = json.load(f)
+    LOADS = d["loads"]
+    MIGRATIONS = {s: [float("nan") if v is None else v for v in vals] for s, vals in d["migrations"].items()}
+    SCHEDULERS = [s for s in SCHEDULERS if s in MIGRATIONS]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_scheduler_ablation.py")
+    args = parser.parse_args()
+    output_path = OUTPUT_PATH
+    if args.data:
+        load_data(args.data)
+        output_path = os.path.join(SCRIPT_DIR, "fig15_scheduler_ablation_regenerated.pdf")
     print("Generating Figure 15 (front-end scheduler ablation)...")
     fig, ax = plt.subplots(figsize=(10, 6))
 
@@ -65,8 +85,8 @@ def main():
     ax.grid(True, alpha=0.3)
 
     fig.tight_layout()
-    fig.savefig(OUTPUT_PATH, bbox_inches="tight")
-    print(f"Saved {OUTPUT_PATH}")
+    fig.savefig(output_path, bbox_inches="tight")
+    print(f"Saved {output_path}")
 
 
 if __name__ == "__main__":

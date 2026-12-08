@@ -7,6 +7,8 @@ Values are embedded below so this script is self-contained.
 Source: MonkeyTree-Final/scripts/push_plot.py (paper repo).
 """
 
+import argparse
+import json
 import os
 import matplotlib.pyplot as plt
 
@@ -44,7 +46,25 @@ SYSTEM_NAMES = {
 }
 
 
+def load_data(path):
+    """Replace the embedded paper numbers with a run_rail_load_sweep.py JSON (null = missing point)."""
+    global LOADS, P99, SYSTEMS
+    with open(path) as f:
+        d = json.load(f)
+    LOADS = d["loads"]
+    P99 = {s: [float("nan") if v is None else v for v in vals] for s, vals in d["p99"].items()}
+    SYSTEMS = [s for s in SYSTEMS if s in P99]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_rail_load_sweep.py")
+    args = parser.parse_args()
+    output_path = OUTPUT_PATH
+    if args.data:
+        load_data(args.data)
+        output_path = os.path.join(SCRIPT_DIR, "fig14a_rail_optimized_regenerated.pdf")
     print("Generating Figure 14a (rail-optimized topology)...")
     fig, ax = plt.subplots(figsize=(9, 4.2))
 
@@ -68,8 +88,8 @@ def main():
     ax.grid(True, alpha=0.3)
 
     fig.tight_layout()
-    fig.savefig(OUTPUT_PATH, bbox_inches="tight")
-    print(f"Saved {OUTPUT_PATH}")
+    fig.savefig(output_path, bbox_inches="tight")
+    print(f"Saved {output_path}")
 
 
 if __name__ == "__main__":

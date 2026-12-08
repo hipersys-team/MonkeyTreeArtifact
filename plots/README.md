@@ -12,6 +12,12 @@ python3 plots/fig06_main_slowdown.py
 
 Each writes its output PDF into `plots/` next to the script.
 
+To plot your own simulation results instead of the paper's numbers, run the
+figure's driver in `scripts/experiments/` and pass its output to the plot
+script with `--data` (Figures 7, 9, 11, 12, 13, 14a, 14b, 15, 16); this writes
+`<figure>_regenerated.pdf`. The repo README's "Other Figures" section lists
+each driver and the settings behind each figure.
+
 | Figure | Script | Paper section | Notes |
 |---|---|---|---|
 | 6  | `fig06_main_slowdown.py` | 6.2 | Main result: avg/p90/p99 slowdown vs. load, 1024 GPUs, 9 systems |

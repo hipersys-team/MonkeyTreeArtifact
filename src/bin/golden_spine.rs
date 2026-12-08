@@ -268,8 +268,11 @@ where
 }
 
 fn main() {
-    let trace_path = env::args().nth(1).expect("Usage: golden_spine <TRACE_FILE> <SYSTEM> [MAX_JOBS] [BLOCK_SIZE] [MAX_SLOWDOWN] [NUM_SPINES] [NUM_GPUS] [THRESHOLD] [POST_MIGRATION_DELAY_US] [GPUS_PER_TOR] [INITIAL_SNAPSHOT] [SCHEDULER]");
-    let system_arg = env::args().nth(2).expect("Usage: golden_spine <TRACE_FILE> <SYSTEM> [MAX_JOBS] [BLOCK_SIZE] [MAX_SLOWDOWN] [NUM_SPINES] [NUM_GPUS] [THRESHOLD] [POST_MIGRATION_DELAY_US] [GPUS_PER_TOR] [INITIAL_SNAPSHOT] [SCHEDULER]");
+    const USAGE: &str = "Usage: golden_spine <TRACE_FILE> <SYSTEM> [MAX_JOBS] [BLOCK_SIZE] [MAX_SLOWDOWN] [NUM_SPINES] [NUM_GPUS] [THRESHOLD] [POST_MIGRATION_DELAY_US] [GPUS_PER_TOR] [INITIAL_SNAPSHOT] [SCHEDULER]\n\
+        With INITIAL_SNAPSHOT, MonkeyTree systems re-pack the snapshot's jobs contiguously from GPU 0;\n\
+        append _nocompact to the system name (e.g. monkeytree_perfect_nocompact) to keep the snapshot's placement.";
+    let trace_path = env::args().nth(1).expect(USAGE);
+    let system_arg = env::args().nth(2).expect(USAGE);
     // A `_nocompact` suffix on the system name disables the MonkeyTree FIFO
     // re-packing of preloaded jobs. With it, MonkeyTree inherits the seed's
     // fragmented placement and must migrate its way out, rather than starting

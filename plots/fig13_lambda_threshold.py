@@ -8,6 +8,8 @@ Source: MTree-sigcomm26/figures/lambda_plot2.py (paper repo), using
 results/lambda_experiment_fix.
 """
 
+import argparse
+import json
 import matplotlib.pyplot as plt
 from pathlib import Path
 
@@ -74,10 +76,24 @@ def plot_combined():
     return fig
 
 
+def load_data(path):
+    """Replace the embedded paper numbers with a run_threshold_sweep.py JSON."""
+    global THRESHOLDS, AVG_MIGRATIONS, AVG_SLOWDOWN, P90_SLOWDOWN, P99_SLOWDOWN
+    d = json.loads(Path(path).read_text())
+    THRESHOLDS, AVG_MIGRATIONS = d["thresholds"], d["avg_migrations"]
+    AVG_SLOWDOWN, P90_SLOWDOWN, P99_SLOWDOWN = d["avg_slowdown"], d["p90_slowdown"], d["p99_slowdown"]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/run_threshold_sweep.py")
+    args = parser.parse_args()
+    if args.data:
+        load_data(args.data)
     print("Generating Figure 13 (migrations & slowdown vs. fragmentation threshold)...")
     fig = plot_combined()
-    output_path = OUTPUT_DIR / "fig13_lambda_threshold.pdf"
+    output_path = OUTPUT_DIR / ("fig13_lambda_threshold_regenerated.pdf" if args.data else "fig13_lambda_threshold.pdf")
     fig.savefig(output_path, bbox_inches='tight')
     print(f"Saved {output_path}")
     plt.close(fig)

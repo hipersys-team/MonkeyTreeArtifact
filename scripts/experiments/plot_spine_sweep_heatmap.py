@@ -40,10 +40,8 @@ SYSTEM_NAMES = {
 
 
 def percentile(values, p):
-    """Nearest-rank percentile, no numpy dependency."""
-    s = sorted(values)
-    idx = min(len(s) - 1, max(0, int(round(p / 100.0 * (len(s) - 1)))))
-    return s[idx]
+    """Percentile with linear interpolation (numpy's default), as the paper's analysis computed it."""
+    return float(np.percentile(values, p))
 
 
 def load_per_job(csv_path: Path):

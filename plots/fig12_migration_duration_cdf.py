@@ -9,6 +9,7 @@ reading migration_duration_data.json produced by
 extract_migration_duration_data.py there.
 """
 
+import argparse
 import json
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -27,10 +28,10 @@ plt.rcParams.update({
 })
 
 
-def load_data():
-    if not DATA_FILE.exists():
-        raise FileNotFoundError(f"Data file not found: {DATA_FILE}")
-    with open(DATA_FILE) as f:
+def load_data(path=DATA_FILE):
+    if not path.exists():
+        raise FileNotFoundError(f"Data file not found: {path}")
+    with open(path) as f:
         return json.load(f)
 
 
@@ -46,8 +47,13 @@ def cdf_step_vals(durations):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=None,
+                        help="JSON written by the matching scripts/experiments driver (plots it instead of the paper's numbers): scripts/experiments/extract_migration_durations.py")
+    args = parser.parse_args()
+    output_pdf = SCRIPT_DIR / "fig12_migration_duration_cdf_regenerated.pdf" if args.data else OUTPUT_PDF
     print("Generating Figure 12 (CDF of migration duration)...")
-    data = load_data()
+    data = load_data(args.data or DATA_FILE)
     loads = data["loads"]
     durations_with_delay = data["durations_with_delay"]
 
@@ -69,9 +75,9 @@ def main():
     ax.set_ylim(0, 1.02)
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
-    fig.savefig(OUTPUT_PDF, bbox_inches="tight")
+    fig.savefig(output_pdf, bbox_inches="tight")
     plt.close()
-    print(f"Saved {OUTPUT_PDF}")
+    print(f"Saved {output_pdf}")
 
 
 if __name__ == "__main__":
