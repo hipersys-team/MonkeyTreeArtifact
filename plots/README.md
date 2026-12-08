@@ -60,8 +60,4 @@ depend on CPU and CBC version; compare how solve time grows with the number of m
 
 Ported from two paper-source repos (not this codebase): `MonkeyTree-Final/scripts/`
 (Figs. 6, 14a, 14b, 15, 16) and `MTree-sigcomm26/figures/` (Figs. 7-13, 17).
-Each script's docstring names its exact source file. A handful of these
-(Figs. 7, 8, 9, 11, 13) come from an earlier paper draft and showed minor
-numeric drift against the current camera-ready PDF when spot-checked --
-worth a final numeric check against the paper before relying on them for
-anything beyond reproducing the shape of each result.
+Each script's docstring names its exact source file.
