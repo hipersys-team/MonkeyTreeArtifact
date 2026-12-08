@@ -1,16 +1,22 @@
 # MonkeyTree Artifact
 
 ## Compile
-Install Rust & Cargo. The repository does not require anything unusual other than a sufficiently up-to-date version of COIN-OR. It can be installed via Conda:
+Install Rust & Cargo (Rust 1.90 or newer). The repository does not require anything unusual other than a sufficiently up-to-date version of COIN-OR CBC. Install it, along with `pkg-config`, from conda-forge into an activated Conda environment:
 
 ```
-conda install -c conda-forge coin-or-cbc
+conda install -c conda-forge coin-or-cbc pkg-config
 ```
 
-Compiling the project:
+Use the `coin-or-cbc` package. The older `coincbc` package can be stuck at an outdated CBC version that may fail to solve.
+
+Compiling the project (with the Conda environment activated, so `$CONDA_PREFIX` is set):
 ```
+export PKG_CONFIG_PATH=$CONDA_PREFIX/lib/pkgconfig
+export RUSTFLAGS="-C link-arg=-L$CONDA_PREFIX/lib -C link-arg=-Wl,-rpath,$CONDA_PREFIX/lib"
 cargo build --release --bin golden_spine
 ```
+
+`PKG_CONFIG_PATH` lets the build find CBC. The `-rpath` flag lets the binary find CBC's shared libraries when it runs. Keep both variables set in any shell where you run `cargo` (the experiment scripts call `cargo build` unless given `--skip-build`).
 
 ## Load vs. Slowdown Experiment (Figure 6)
 The first main result varies the load and measures the slowdown values of traces of jobs across different systems. The driver runs the eight simulated systems of Figure 6: `ecmp`, `crux`, `perfect`, `sglb`, `monkeytree_perfect` (MonkeyTree), `monkeytree_ecmp`, `monkeytree_crux` and `monkeytree_sglb`. The figure's ninth line, full-bisection packet spraying, has slowdown 1.0 by construction, so it is drawn as a reference line rather than simulated. Results are written to `results/load_vs_slowdown/`.
