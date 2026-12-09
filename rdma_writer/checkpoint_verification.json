@@ -1,0 +1,189 @@
+{
+  "checksums": {
+    "model.layers.0.weight": {
+      "checksum": "510c7d89cfa373ed3fd1a59eb6555bfda4c692cd9c0909e9cb7c98448ae6f387",
+      "shape": [
+        4096,
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "model.layers.0.bias": {
+      "checksum": "abaae83c912f2699298580ed5e6933a6d464e08f38a375dc0e247a4699575b80",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "model.layers.2.weight": {
+      "checksum": "b74f24e50fc1dc34beebcc76ccfe60a05f4450c6d9412e1ba67dc2de868c6f44",
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "model.layers.2.bias": {
+      "checksum": "2ab874cd71edccc909e9a71a80a2e4751f12b7a85a6cc4616453980c1caed133",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "model.layers.4.weight": {
+      "checksum": "7b6798d78a18b7ec28ac0bf11c12a01740b29833432bb3badec9e15988a61ba6",
+      "shape": [
+        1024,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "model.layers.4.bias": {
+      "checksum": "495eb5bc6ddb65e504950448712e32d3f86b4f14ec8b01003f13e67cebf7be30",
+      "shape": [
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.0.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.0.exp_avg": {
+      "checksum": "f09a7213f277076ec89ffa726205547dedabc12cb519e8bdf5150438e2066aaf",
+      "shape": [
+        4096,
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.0.exp_avg_sq": {
+      "checksum": "2476e6cc5f5edee6618995c0b374990083fe06a0ba57780f23a0c657fe0c9247",
+      "shape": [
+        4096,
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.1.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.1.exp_avg": {
+      "checksum": "de099184832a51d141f8d1663de5fdb20816103710c8b861ebf6c4e638612c7b",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.1.exp_avg_sq": {
+      "checksum": "f4f8714df7452bc4a89eb2b7fea2896f31915f20f05b47894279f9b37a0d62a1",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.2.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.2.exp_avg": {
+      "checksum": "3c84e62d1a5912271efb2ef3eb65b0686d40ba80dddcf1982f85d34a9dae011d",
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.2.exp_avg_sq": {
+      "checksum": "0367011e8cb45355893f092a4bd4731c6014dcf92dccef4eb0328c31b1bd47fb",
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.3.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.3.exp_avg": {
+      "checksum": "f4c2af8a8dfa5c22c76ed4c4cbb2a73953637dadcf6f6c16262e26f31bbb9385",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.3.exp_avg_sq": {
+      "checksum": "b469388b801d537f910291a1590bbec866e17518354240dd1ad643db0f7cc26e",
+      "shape": [
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.4.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.4.exp_avg": {
+      "checksum": "b92cf6fccf2e42037e427f1a467096c2c6ad6f261b563fafa7bec3fae3c55a09",
+      "shape": [
+        1024,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.4.exp_avg_sq": {
+      "checksum": "c44697872eb213ae7b36d73c3f36435b2ab1bb26b9f89fc965398fda58a9449d",
+      "shape": [
+        1024,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.5.step": {
+      "checksum": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
+      "shape": [],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.5.exp_avg": {
+      "checksum": "f7220bb37b56f88c3b7ac86a0edb79ef8865f0aadb7fd20929c38cb169049227",
+      "shape": [
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "optimizer.state.5.exp_avg_sq": {
+      "checksum": "313b3a625833f6fe9d3ffae87fb991ccc05818244b65dc3d0d8f3a24abc7a192",
+      "shape": [
+        1024
+      ],
+      "dtype": "torch.float32"
+    },
+    "dataloader._snapshot._main_snapshot._index_sampler_state.sampler_iter_state.generator": {
+      "checksum": "f5defda135ec2e0d1513e6979390f58397d31a904d5f6540f8b88ae64d1decc1",
+      "shape": [
+        5056
+      ],
+      "dtype": "torch.uint8"
+    },
+    "rng_state.torch": {
+      "checksum": "3164d699386136f2d95b8649132e92ae849aa7d421bfc9eb0d448c7f44a85320",
+      "shape": [
+        5056
+      ],
+      "dtype": "torch.uint8"
+    }
+  },
+  "checkpoint_id": "ckpt_1769221281026",
+  "training_state": {
+    "epoch": 0,
+    "global_step": 10,
+    "samples_processed": 320
+  }
+}

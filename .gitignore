@@ -28,3 +28,8 @@ plots/*.pdf
 plots/*.png
 
 plots/*_regenerated.json
+
+.DS_Store
+
+# Prototype (rdma_writer + mtree_torchtitan): keep every file
+!rdma_writer/**

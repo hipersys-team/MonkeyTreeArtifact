@@ -1,0 +1,75 @@
+# Llama 3 Migration Demo Configuration
+#
+# This config is designed for 4-node DDP training with live migration support.
+# Uses the debugmodel (small) for fast iteration, can be changed to 8B for production.
+
+[job]
+dump_folder = "./outputs/migration_demo"
+description = "Llama 3 migration demo - 4 node DDP"
+print_config = false
+
+[profiling]
+enable_profiling = false
+save_traces_folder = "profile_trace"
+profile_freq = 10
+enable_memory_snapshot = false
+save_memory_snapshot_folder = "memory_snapshot"
+
+[metrics]
+log_freq = 10
+disable_color_printing = false
+enable_tensorboard = false
+save_tb_folder = "tb"
+enable_wandb = false
+
+[model]
+name = "llama3"
+flavor = "debugmodel"  # Change to "8B" for full model
+# For debugmodel, no HF assets needed (uses random init)
+# For 8B, set: hf_assets_path = "/path/to/llama3-8b-hf"
+hf_assets_path = "./tests/assets/tokenizer"
+
+[optimizer]
+name = "AdamW"
+lr = 8e-4
+eps = 1e-8
+
+[lr_scheduler]
+warmup_steps = 2
+decay_ratio = 0.8
+decay_type = "linear"
+min_lr_factor = 0.0
+
+[training]
+local_batch_size = 4
+seq_len = 2048
+max_norm = 1.0
+steps = 1000  # Run for many steps to allow time for migration
+dataset = "c4_test"  # Use test dataset for demo
+
+[parallelism]
+# Pure DDP - no tensor/pipeline parallelism
+data_parallel_replicate_degree = 4  # 4 nodes for DDP
+data_parallel_shard_degree = 1      # No FSDP sharding
+fsdp_reshard_after_forward = "default"
+tensor_parallel_degree = 1
+enable_async_tensor_parallel = false
+pipeline_parallel_degree = 1
+context_parallel_degree = 1
+
+[checkpoint]
+enable = false  # We handle checkpointing ourselves for migration
+folder = "checkpoint"
+interval = 100
+last_save_model_only = false
+export_dtype = "float32"
+async_mode = "disabled"
+
+[activation_checkpoint]
+mode = "none"  # Disable for simpler debugging
+
+[compile]
+enable = false  # Disable torch.compile for cleaner migration
+
+[validation]
+enable = false

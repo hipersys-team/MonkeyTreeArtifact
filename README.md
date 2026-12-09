@@ -104,6 +104,10 @@ python3 scripts/experiments/plot_spine_sweep_heatmap.py
 
 Settings behind Figure 8 (`--paper`): the Figure 6 job mix with larger per-type GPU counts (`llama2_70b_fsdp` 16-136, `llama2_70b_tp_dp` and `llama3_70b_tp_dp` up to 160, `llama2_70b_tp_dp_pp_4` 64 or 128), 3,000 jobs per trace, 100-1,000 iterations per job, 80% load, MonkeyTree threshold = number of spines, 3 reps (default: 1). One trace per GPUs-per-ToR value and rep, seed `gpus_per_tor*1000 + rep`, shared by every spine count at that GPUs-per-ToR. `--num-jobs`, `--reps`, `--gpus-per-tor` and `--systems` shrink a run, e.g. `--num-jobs 2 --gpus-per-tor 16` for a quick check.
 
+## Prototype (Figure 17)
+
+The testbed prototype from Section 7 (live migration of a torchtitan FSDP worker over GPUDirect RDMA) is in `rdma_writer/`. It needs 5 GPU servers with RDMA NICs. [`rdma_writer/PROTOTYPE.md`](rdma_writer/PROTOTYPE.md) covers the hardware, setup, and how to run the migration on your own testbed.
+
 ## Paper Figures
 Each script reproduces one figure from the paper, and writes its image file into `plots/` alongside the script.
 
